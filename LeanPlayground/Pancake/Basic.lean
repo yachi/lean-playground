@@ -31,7 +31,9 @@ The plate counts as a pancake of size `n` under the stack. `flip k l` reverses t
 * **The video's examples.** A ten-pancake stack with `9` bad joins sorted in `9` flips by the
   "put the top pancake on the next size up" rule (`example_kind_stack`), so `9` is optimal
   there; and a ten-pancake stack with all `10` joins bad (`example_ten_bad_joins`), which needs
-  at least `10` flips.
+  at least `10` flips. In general, for even `n ≥ 4` odd sizes over even sizes needs `≥ n` flips
+  (`exists_stack_needs_n_flips`); for `100` pancakes the worst case lies in `[100, 197]`
+  (`hundred_pancakes`).
 
 The video also mentions that the exact worst case for `100` pancakes is unknown, and the
 Gates–Papadimitriou bound `(5n + 5)/3` (1979); these are not formalized.
@@ -319,5 +321,80 @@ theorem example_ten_bad_joins :
   refine ⟨by decide, fun ks h => ?_⟩
   have := breaks_le_length_of_applyFlips_eq h
   rwa [show breaks [1, 3, 5, 7, 9, 0, 2, 4, 6, 8] = 10 by decide] at this
+
+/-! ### `n` flips are sometimes needed -/
+
+lemma badJoins_range'_two (s k : ℕ) : badJoins (List.range' s (k + 1) 2) = k := by
+  induction k generalizing s with
+  | zero => rfl
+  | succ k ih =>
+    rw [List.range'_succ, List.range'_succ, badJoins, ← List.range'_succ, ih (s + 2)]
+    have : joinCost s (s + 2) = 1 := by simp [joinCost, Adj]; omega
+    omega
+
+/-- Odd sizes over even sizes: `1, 3, …, n - 1, 0, 2, …, n - 2` for even `n`. -/
+def oddsOverEvens (m : ℕ) : List ℕ := List.range' 1 m 2 ++ List.range' 0 m 2
+
+lemma oddsOverEvens_perm (m : ℕ) : (oddsOverEvens m).Perm (List.range (2 * m)) := by
+  have hnd : (oddsOverEvens m).Nodup := by
+    refine List.nodup_append.mpr ⟨List.nodup_range' 2 (by norm_num),
+      List.nodup_range' 2 (by norm_num), ?_⟩
+    intro a ha b hb
+    simp only [List.mem_range'] at ha hb
+    omega
+  refine (List.perm_ext_iff_of_nodup hnd List.nodup_range).mpr fun x => ?_
+  simp only [oddsOverEvens, List.mem_append, List.mem_range', List.mem_range]
+  constructor
+  · rintro (⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) <;> omega
+  · intro hx
+    by_cases h : x % 2 = 0
+    · exact Or.inr ⟨x / 2, by omega, by omega⟩
+    · exact Or.inl ⟨x / 2, by omega, by omega⟩
+
+/-- For `n = 2m ≥ 4`, odd sizes over even sizes has all `n` joins bad. -/
+theorem breaks_oddsOverEvens (k : ℕ) : breaks (oddsOverEvens (k + 2)) = 2 * (k + 2) := by
+  have hlen : (oddsOverEvens (k + 2)).length = 2 * (k + 2) := by
+    simp [oddsOverEvens]; omega
+  rw [breaks, hlen, oddsOverEvens, List.append_assoc]
+  have hA : List.range' 1 (k + 2) 2 ≠ [] := by simp
+  have hB : List.range' 0 (k + 2) 2 ++ [2 * (k + 2)] ≠ [] := by simp
+  rw [badJoins_append hA hB]
+  have hE : List.range' 0 (k + 2) 2 ≠ [] := by simp
+  rw [badJoins_concat hE, badJoins_range'_two, badJoins_range'_two]
+  have h1 : (List.range' 1 (k + 2) 2).getLast hA = 2 * k + 3 := by
+    rw [List.getLast_eq_getElem]; simp; omega
+  have h2 : (List.range' 0 (k + 2) 2 ++ [2 * (k + 2)]).head hB = 0 := by
+    simp [List.range'_succ]
+  have h3 : (List.range' 0 (k + 2) 2).getLast hE = 2 * k + 2 := by
+    rw [List.getLast_eq_getElem]; simp; omega
+  rw [h1, h2, h3]
+  have : joinCost (2 * k + 3) 0 = 1 := by simp [joinCost, Adj]
+  have : joinCost (2 * k + 2) (2 * (k + 2)) = 1 := by simp [joinCost, Adj]; omega
+  omega
+
+/-- **`n` flips are sometimes needed.** For every even `n ≥ 4` there is a stack of `n` pancakes
+that no sequence of fewer than `n` flips sorts. (For `n = 100`: at least `100` flips; the best
+known lower bound is `15n/14`, Heydari–Sudborough 1997.) -/
+theorem exists_stack_needs_n_flips {n : ℕ} (hn : 4 ≤ n) (he : Even n) :
+    ∃ l : List ℕ, l.Perm (List.range n) ∧
+      ∀ ks : List ℕ, applyFlips ks l = List.range n → n ≤ ks.length := by
+  obtain ⟨m, rfl⟩ := he
+  obtain ⟨k, rfl⟩ : ∃ k, m = k + 2 := ⟨m - 2, by omega⟩
+  refine ⟨oddsOverEvens (k + 2), by simpa [two_mul] using oddsOverEvens_perm (k + 2),
+    fun ks h => ?_⟩
+  have := breaks_le_length_of_applyFlips_eq h
+  rw [breaks_oddsOverEvens] at this
+  omega
+
+/-- For `100` pancakes: some stack needs at least `100` flips, and every stack can be sorted in
+at most `197` flips by the simple way. -/
+theorem hundred_pancakes :
+    (∃ l : List ℕ, l.Perm (List.range 100) ∧
+      ∀ ks : List ℕ, applyFlips ks l = List.range 100 → 100 ≤ ks.length) ∧
+    ∀ l : List ℕ, l.Perm (List.range 100) →
+      ∃ ks : List ℕ, ks.length ≤ 197 ∧ applyFlips ks l = List.range 100 := by
+  refine ⟨exists_stack_needs_n_flips (by norm_num) ⟨50, rfl⟩, fun l hl => ?_⟩
+  obtain ⟨ks, h1, -, h2⟩ := exists_flips_le (by norm_num) hl
+  exact ⟨ks, h1, h2⟩
 
 end Pancake

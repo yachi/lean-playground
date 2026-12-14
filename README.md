@@ -438,9 +438,12 @@ plate) that are not consecutive.
 | No bad joins ⇔ sorted | `Pancake.breaks_range`, `Pancake.eq_range_of_breaks_eq_zero` |
 | A "kind" 10-stack with 9 bad joins, sorted in 9 flips by "put the top pancake on the next size up", so 9 is optimal | `Pancake.example_kind_stack` |
 | Odd sizes over even sizes has all 10 joins bad, so needs `≥ 10` flips | `Pancake.example_ten_bad_joins` |
+| For every even `n ≥ 4`, odd sizes over even sizes needs `≥ n` flips | `Pancake.exists_stack_needs_n_flips` |
+| 100 pancakes: some stack needs `≥ 100` flips, every stack sorts in `≤ 197` | `Pancake.hundred_pancakes` |
 
-Not formalized: the Gates–Papadimitriou bound `(5n + 5)/3` (1979) and the unknown exact worst case
-for 100 pancakes.
+Not formalized: the best known bounds `15n/14 ≤ P(n) ≤ 18n/11 + O(1)` (Heydari–Sudborough 1997,
+Chitturi et al. 2009; Gates–Papadimitriou 1979 had `(5n + 5)/3`). The exact worst case `P(100)` is
+unknown; exact values are known only up to `n = 19`.
 
 ### Continuity at an isolated point — `LeanPlayground/IsolatedPoint/`
 
