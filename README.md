@@ -423,6 +423,25 @@ the friendship *theorem* of Erdős–Rényi–Sós). Both inequalities are sums 
 `∑_u ∑_v (d u − d v)² = 2 (n ∑ d² − (∑ d)²)`, and pairing each friendship with its reverse,
 `2 (∑_v friendDegreeSum v / d v − ∑ d) = ∑_{u ~ v} (d u − d v)² / (d u d v)`.
 
+### Pancake sorting — `LeanPlayground/Pancake/`
+
+Claims from Algo Mind, [*10 pancakes 1 spatula*](https://youtube.com/shorts/BVJbm50gFyM)
+(YouTube short, 2026-12-07). A stack (top first) is a permutation of `0, …, n − 1`; the plate is
+size `n`; `flip k` turns over the top `k`. A *bad join* is two touching sizes (or bottom and
+plate) that are not consecutive.
+
+| Claim | Lean |
+|---|---|
+| The simple way (biggest to the top, then to the bottom) sorts `n ≥ 2` pancakes in `≤ 2n − 3` flips; `17` for `n = 10` | `Pancake.exists_flips_le`, `Pancake.exists_flips_le_seventeen` |
+| A flip only changes the join it cuts, so it fixes at most one bad join | `Pancake.breaks_le_breaks_flip_add_one`, `Pancake.breaks_flip_le_breaks_add_one` |
+| A stack with `b` bad joins needs at least `b` flips | `Pancake.breaks_le_length_of_applyFlips_eq` |
+| No bad joins ⇔ sorted | `Pancake.breaks_range`, `Pancake.eq_range_of_breaks_eq_zero` |
+| A "kind" 10-stack with 9 bad joins, sorted in 9 flips by "put the top pancake on the next size up", so 9 is optimal | `Pancake.example_kind_stack` |
+| Odd sizes over even sizes has all 10 joins bad, so needs `≥ 10` flips | `Pancake.example_ten_bad_joins` |
+
+Not formalized: the Gates–Papadimitriou bound `(5n + 5)/3` (1979) and the unknown exact worst case
+for 100 pancakes.
+
 ### Continuity at an isolated point — `LeanPlayground/IsolatedPoint/`
 
 Claims from a Gemini conversation, *Continuity at an Isolated Point* (2026-11-04).

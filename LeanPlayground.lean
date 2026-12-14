@@ -132,6 +132,7 @@ import LeanPlayground.PerfectCuboid.Saunderson
 import LeanPlayground.PerfectCuboid.DerivedCuboid
 import LeanPlayground.PerfectCuboid.SqrtTwoJacobi
 import LeanPlayground.FriendshipParadox.Basic
+import LeanPlayground.Pancake.Basic
 import LeanPlayground.IsolatedPoint.Basic
 import LeanPlayground.SwappedMetric.Basic
 import LeanPlayground.Crouzeix.DilationLemma
